@@ -2,13 +2,14 @@
  * @Author: qinhao 447519276@qq.com
  * @Date: 2026-11-18 14:54:20
  * @LastEditors: qinhao 447519276@qq.com
- * @LastEditTime: 2026-11-20 16:44:55
+ * @LastEditTime: 2026-11-23 16:46:23
  * @FilePath: \service-agent\src\app\page.tsx
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
 import { Suspense } from "react";
 import { refresh } from "next/cache";
 import { connection } from "next/server";
+import { customerServiceAgent } from "@/lib/agent";
 
 type ChatMessage = {
     id: string;
@@ -17,9 +18,10 @@ type ChatMessage = {
 };
 
 const history: ChatMessage[] = [
-    { id: "1", role: "user", content: "你好" },
-    { id: "2", role: "assistant", content: "你好，有什么可以帮你的吗？" },
+    // { id: "1", role: "user", content: "你好" },
+    // { id: "2", role: "assistant", content: "你好，有什么可以帮你的吗？" },
 ];
+const thread_id = crypto.randomUUID();
 export default function Home() {
     return (
         <div className="flex h-full flex-col">
@@ -77,8 +79,37 @@ async function sendMessage(formData: FormData) {
 
     const content = message.trim();
     if (!content) return;
-
     history.push({ id: crypto.randomUUID(), role: "user", content });
+    const config = {
+        configurable: {
+            thread_id: `session-${thread_id}`,
+        },
+    };
+    try {
+        const result = await customerServiceAgent.invoke(
+            {
+                messages: [
+                    {
+                        role: "user",
+                        content,
+                    },
+                ],
+            },
+            config
+        );
+        history.push({
+            id: crypto.randomUUID(),
+            role: "assistant",
+            content: result.messages.at(-1)?.content as string,
+        });
+    } catch (err) {
+        history.push({
+            id: crypto.randomUUID(),
+            role: "assistant",
+            content: "系统错误，请稍后重试",
+        });
+    }
+
     refresh();
 }
 async function ChatInput() {
