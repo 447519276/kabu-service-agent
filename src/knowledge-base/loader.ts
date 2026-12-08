@@ -2,7 +2,7 @@
  * @Author: qinhao 447519276@qq.com
  * @Date: 2026-11-23 17:32:13
  * @LastEditors: qinhao 447519276@qq.com
- * @LastEditTime: 2026-11-27 13:59:32
+ * @LastEditTime: 2026-11-30 10:18:00
  * @FilePath: \service-agent\src\knowledge-base\loader.ts
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */

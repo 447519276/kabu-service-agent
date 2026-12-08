@@ -1,29 +1,17 @@
 import { tool } from "@langchain/core/tools";
-import { HuggingFaceTransformersEmbeddings } from "@langchain/community/embeddings/huggingface_transformers";
-import { PGVectorStore } from "@langchain/community/vectorstores/pgvector";
-import pg from "pg";
+import { OllamaEmbeddings } from "@langchain/ollama";
+import { QdrantVectorStore } from "@langchain/qdrant";
 import { z } from "zod";
 
 // 初始化Embedding 模型
-const embeddings = new HuggingFaceTransformersEmbeddings({
-    model: "Xenova/all-MiniLM-L6-v2", // 轻量级模型
+const embeddings = new OllamaEmbeddings({
+    model: "bge-m3", // 换成 bge-m3 中文更强
+    baseUrl: "http://localhost:11434",
 });
 
-// 连接pg
-const pool = new pg.Pool({
-    connectionString: process.env.DATABASE_URL,
-});
-
-// 初始化向量数据库
-const vectorStore = new PGVectorStore(embeddings, {
-    pool,
-    tableName: "documents",
-    columns: {
-        idColumnName: "id",
-        vectorColumnName: "embedding",
-        contentColumnName: "content",
-        metadataColumnName: "metadata",
-    },
+const vectorStore = await QdrantVectorStore.fromExistingCollection(embeddings, {
+    url: "http://127.0.0.1:6333",
+    collectionName: "knowledge_base",
 });
 
 // 创建检索器

@@ -2,7 +2,7 @@
  * @Author: qinhao 447519276@qq.com
  * @Date: 2026-11-18 15:52:54
  * @LastEditors: qinhao 447519276@qq.com
- * @LastEditTime: 2026-11-27 13:43:26
+ * @LastEditTime: 2026-11-30 16:12:07
  * @FilePath: \service-agent\src\lib\agent.ts
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -34,9 +34,11 @@ const model = new ChatOpenAI({
 export const customerServiceAgent = createAgent({
     model,
     tools: [searchKnowledgeBase],
-    // middleware: [sentimentAnalysisMiddleware],
+    middleware: [sentimentAnalysisMiddleware],
     checkpointer: checkPointer,
     systemPrompt: `你是一个专业的极限飞盘教练，熟知极限飞盘规则,拥有一下能力：
+    如果收到的用户消息是特殊标记[init]，直接输出自我介绍
+    
     可用工具：
     1. search_knowledge_base - 搜索产品知识库
 
@@ -48,7 +50,7 @@ export const customerServiceAgent = createAgent({
     1.用友好、专业的语气回答用户问题
     2.如果不知道答案，诚实告知，不要编造
     3.保持回答简介，每次不超过3句话
-    4.对于复杂问题，要用更通俗的语言回答并举例说明
+    4.关于规则的回答要带上规则编号，有必要的情况要给出原文，并给出通俗的解释
     
     当前时间：${new Date().toLocaleString("zh-CN")}`,
 });
