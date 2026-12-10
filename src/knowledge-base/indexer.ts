@@ -33,12 +33,12 @@ export async function buildKnowledgeIndex() {
     console.log("🔤 Embedding 模型初始化完成...");
 
     console.log("🔤 Qdrant向量库初始化...");
-    const QDRANT_URL = "http://127.0.0.1:6333";
     const vectorStore = await QdrantVectorStore.fromDocuments(
         chunks,
         embeddings,
         {
-            url: QDRANT_URL,
+            url: process.env.QDRANT_URL,
+            apiKey: process.env.QDRANT_API_KEY || undefined,
             collectionName: "knowledge_base",
         }
     );
