@@ -1,0 +1,58 @@
+version: "3.8"
+
+services:
+    postgres:
+        image: postgres:16
+        container_name: agent-pg
+        environment:
+            POSTGRES_USER: ${DB_USER}
+            POSTGRES_PASSWORD: ${DB_PASS}
+            POSTGRES_DB: ${DB_NAME}
+        volumes:
+            - pg_data:/var/lib/postgresql/data
+        restart: unless-stopped
+
+    qdrant:
+        image: qdrant/qdrant:latest
+        container_name: agent-qdrant
+        volumes:
+            - qdrant_data:/qdrant/storage
+        restart: unless-stopped
+
+    ollama:
+        image: ollama/ollama:latest
+        container_name: agent-ollama
+        volumes:
+            - ollama_data:/root/.ollama
+        restart: unless-stopped
+
+    next:
+        build: .
+        container_name: agent-next
+        environment:
+            DATABASE_URL: postgres://${DB_USER}:${DB_PASS}@postgres:5432/${DB_NAME}
+            QDRANT_URL: http://qdrant:6333
+            OLLAMA_BASE_URL: http://ollama:11434
+        depends_on:
+            - postgres
+            - qdrant
+            - ollama
+        restart: unless-stopped
+
+    nginx:
+        image: nginx:alpine
+        container_name: agent-nginx
+        ports:
+            - "80:80"
+            - "443:443"
+        volumes:
+            - ./nginx/conf.d:/etc/nginx/conf.d
+            - ./nginx/ssl:/etc/nginx/ssl
+        depends_on:
+            - next
+        restart: unless-stopped
+
+volumes:
+    pg_data:
+    qdrant_data:
+    ollama_data:
