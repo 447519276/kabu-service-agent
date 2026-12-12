@@ -27,7 +27,7 @@ export async function buildKnowledgeIndex() {
     console.log("🔤 初始化 Embedding 模型...");
     const embeddings = new OllamaEmbeddings({
         model: "bge-m3", // 换成 bge-m3 中文更强
-        baseUrl: "http://localhost:11434",
+        baseUrl: process.env.OLLAMA_BASE_URL,
     });
 
     console.log("🔤 Embedding 模型初始化完成...");

@@ -6,11 +6,11 @@ import { z } from "zod";
 // 初始化Embedding 模型
 const embeddings = new OllamaEmbeddings({
     model: "bge-m3", // 换成 bge-m3 中文更强
-    baseUrl: "http://localhost:11434",
+    baseUrl: process.env.OLLAMA_BASE_URL,
 });
 
 const vectorStore = await QdrantVectorStore.fromExistingCollection(embeddings, {
-    url: "http://127.0.0.1:6333",
+    url: process.env.QDRANT_URL,
     collectionName: "knowledge_base",
 });
 
